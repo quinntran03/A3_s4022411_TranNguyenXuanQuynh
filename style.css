@@ -1,0 +1,623 @@
+/* --- 1. FONTS --- */
+@font-face {
+    font-family: 'HomeVideo';
+    src: url('HomeVideo-Regular.ttf') format('truetype');
+    font-weight: normal;
+}
+
+@font-face {
+    font-family: 'HomeVideo';
+    src: url('HomeVideo-Bold.ttf') format('truetype');
+    font-weight: bold;
+}
+
+@font-face {
+    font-family: 'Courier Prime';
+    src: url('CourierPrime-Regular.ttf') format('truetype');
+    font-weight: normal;
+}
+
+@font-face {
+    font-family: 'Courier Prime';
+    src: url('CourierPrime-Bold.ttf') format('truetype');
+    font-weight: bold;
+}
+
+/* --- 2. GLOBAL --- */
+:root {
+    --frame-inset: 45px;
+    --patient-size: 250px;
+    --shadow-width: 180px;
+}
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    height: 100vh;
+    overflow: hidden;
+    font-family: 'Pixelify Sans', sans-serif;
+    background-color: #ffffff;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    transition: background-color 0.5s ease;
+}
+
+/* --- STAGE 2, 3 & 4 MODE (NỀN TRẮNG, ITEM ĐEN) --- */
+body.stage2-mode {
+    background-color: #ffffff !important;
+}
+
+body.stage2-mode .label-text,
+body.stage2-mode .stage-label,
+body.stage2-mode .icon {
+    filter: none !important;
+}
+
+/* Áp dụng style chữ cho cả Stage 2, 3 và 4 */
+body.stage2-mode #chat-text-s2,
+body.stage2-mode #chat-text-s3,
+body.stage2-mode #chat-text-s4 {
+    color: #2C2A2B !important;
+    font-weight: 500;
+}
+
+/* --- VIDEO BACKGROUND --- */
+#bg-video {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100vw;
+    height: 100vh;
+    object-fit: cover;
+    z-index: -10;
+}
+
+canvas {
+    display: block;
+    position: fixed;
+    top: 0;
+    left: 0;
+    z-index: -1;
+}
+
+/* --- TRANSITION SCREEN (NỀN ĐEN, CHỮ TRẮNG) --- */
+#stage-transition-screen {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100vw;
+    height: 100vh;
+    background-color: #000000;
+    color: #ffffff;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    z-index: 9999;
+    font-family: 'HomeVideo', sans-serif;
+    font-size: 80px;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.3s ease;
+}
+
+.show-transition {
+    opacity: 1 !important;
+    pointer-events: auto !important;
+}
+
+/* --- ENDING DISPLAY --- */
+#ending-display {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100vw;
+    height: 100vh;
+    background-color: transparent;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    z-index: 10000;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 2s ease-in;
+}
+
+.ending-content {
+    text-align: center;
+    max-width: 800px;
+    padding: 20px;
+}
+
+.ending-text {
+    font-family: 'Hind Vadodara', sans-serif;
+    font-size: 24px;
+    font-weight: 500;
+    color: #000;
+    margin-bottom: 40px;
+    line-height: 1.5;
+}
+
+#restart-btn {
+    font-family: 'Pixelify Sans', sans-serif;
+    font-size: 20px;
+    padding: 12px 30px;
+    background-color: #000;
+    color: #fff;
+    border: none;
+    border-radius: 8px;
+    cursor: pointer;
+    text-transform: uppercase;
+    transition: transform 0.2s;
+}
+
+#restart-btn:hover {
+    transform: scale(1.1);
+}
+
+.show-ending {
+    opacity: 1 !important;
+    pointer-events: auto !important;
+}
+
+
+/* --- 3. UI COMPONENTS --- */
+#ui-container {
+    position: relative;
+    z-index: 10;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 20px;
+    width: 100%;
+    transition: opacity 0.5s ease;
+}
+
+.hidden {
+    display: none !important;
+}
+
+.logo {
+    width: 110px;
+    height: auto;
+    filter: drop-shadow(0 4px 0 rgba(0, 0, 0, 0.1));
+}
+
+.label-text {
+    font-size: 32px;
+    letter-spacing: 2px;
+    font-weight: 700;
+    color: #000;
+    text-transform: uppercase;
+    text-align: center;
+}
+
+.input-wrapper {
+    position: relative;
+    width: 420px;
+    max-width: 90vw;
+}
+
+input#facility-input {
+    width: 100%;
+    padding: 15px 60px 15px 20px;
+    font-size: 22px;
+    font-family: 'Pixelify Sans', sans-serif;
+    font-weight: 600;
+    color: #000;
+    background: #fff;
+    border: 3px solid #000;
+    border-radius: 15px;
+    outline: none;
+    box-shadow: 5px 5px 0px rgba(0, 0, 0, 0.1);
+}
+
+button#submit-btn {
+    position: absolute;
+    right: 10px;
+    top: 50%;
+    transform: translateY(-50%);
+    width: 40px;
+    height: 40px;
+    background: #000;
+    color: #fff;
+    border: none;
+    border-radius: 10px;
+    font-size: 24px;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+/* --- 4. MAIN DISPLAY --- */
+#main-display {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    z-index: 20;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding-bottom: 25vh;
+}
+
+.top-controls {
+    position: absolute;
+    top: 30px;
+    right: 40px;
+    display: flex;
+    gap: 20px;
+    z-index: 200;
+}
+
+.icon {
+    width: 25px;
+    height: 25px;
+    margin-top: -20px;
+    cursor: pointer;
+    transition: transform 0.2s;
+}
+
+.icon:hover {
+    transform: scale(1.1);
+    opacity: 0.7;
+}
+
+.icon img {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    display: block;
+}
+
+/* Overlays */
+#about-overlay,
+#about-stage1-overlay,
+#about-stage2-overlay,
+#about-stage3-overlay,
+#about-stage4-overlay {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100vw;
+    height: 100vh;
+    background-color: rgba(255, 255, 255, 0.4);
+    backdrop-filter: blur(2px);
+    z-index: 100;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.about-wrapper {
+    position: relative;
+    width: 70%;
+    max-width: 900px;
+}
+
+.about-image {
+    width: 100%;
+    height: auto;
+    display: block;
+    filter: drop-shadow(0 10px 15px rgba(0, 0, 0, 0.1));
+}
+
+.back-button {
+    position: absolute;
+    bottom: 6%;
+    left: 5%;
+    width: 12%;
+    cursor: pointer;
+}
+
+.back-button:hover {
+    transform: scale(1.05);
+}
+
+/* Title & Content */
+.title-container {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    margin-bottom: 40px;
+    z-index: 25;
+    font-family: 'HomeVideo', sans-serif;
+}
+
+.title-row {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 128px;
+    line-height: 1;
+    color: #000;
+}
+
+.title-row.top {
+    gap: 15px;
+    position: relative;
+}
+
+.title-row.bottom {
+    gap: 10px;
+    margin-top: -5px;
+    flex-wrap: wrap;
+}
+
+.star {
+    width: 35px;
+    height: auto;
+    animation: twinkle 2s infinite ease-in-out;
+}
+
+.star-left {
+    margin-top: -20px;
+}
+
+.star-right {
+    margin-top: 15px;
+}
+
+.title-sheep-img {
+    width: 70px;
+    margin-top: 10px;
+    height: auto;
+}
+
+.designation {
+    font-family: 'Courier Prime', monospace;
+    font-size: 14px;
+    letter-spacing: 1px;
+    color: #333;
+    margin-bottom: 80px;
+    text-transform: uppercase;
+    text-align: center;
+    z-index: 25;
+}
+
+#execute-btn {
+    font-family: 'Pixelify Sans', sans-serif;
+    font-size: 18px;
+    padding: 10px 30px;
+    background-color: #5e2020;
+    color: #fff;
+    border: 2px solid #3d1414;
+    border-radius: 10px;
+    cursor: pointer;
+    text-transform: uppercase;
+    box-shadow: 3px 3px 0px rgba(0, 0, 0, 0.3);
+    z-index: 25;
+}
+
+.landscape {
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    width: 100%;
+    height: 50vh;
+    object-fit: cover;
+    object-position: center bottom;
+    z-index: 15;
+    pointer-events: none;
+}
+
+/* === 5. STAGES UI === */
+#stage1-display,
+#stage2-display,
+#stage3-display,
+#stage4-display {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    z-index: 50;
+    background: transparent;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+}
+
+.stage-frame {
+    position: absolute;
+    top: var(--frame-inset);
+    bottom: var(--frame-inset);
+    left: var(--frame-inset);
+    right: var(--frame-inset);
+    border: 3px solid #000;
+    border-radius: 20px;
+    pointer-events: none;
+    background: rgba(255, 255, 255, 0.1);
+}
+
+.stage-label {
+    position: absolute;
+    top: -25px;
+    left: 40px;
+    height: 40px;
+    width: auto;
+    z-index: 60;
+}
+
+.center-stage {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    pointer-events: auto;
+}
+
+.wave-container {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    z-index: 1;
+    overflow: hidden;
+    border-radius: 17px;
+    pointer-events: none;
+}
+
+.wave {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    border: 2px solid #000;
+    border-radius: 50%;
+    opacity: 0;
+    width: var(--patient-size);
+    padding-bottom: var(--patient-size);
+    animation: ripple 4s linear infinite;
+    pointer-events: none;
+}
+
+.wave.w1 { animation-delay: 0s; }
+.wave.w2 { animation-delay: 1.3s; }
+.wave.w3 { animation-delay: 2.6s; }
+
+.character-wrapper {
+    z-index: 10;
+    position: relative;
+    animation: floatBreath 6s ease-in-out infinite;
+}
+
+#shaker-container {
+    position: relative;
+    width: var(--patient-size);
+    height: auto;
+}
+
+.patient-zero-anim {
+    width: 100%;
+    height: auto;
+    display: block;
+    object-fit: contain;
+}
+
+.main-layer { position: relative; z-index: 10; }
+
+.glitch-layer {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    opacity: 0;
+    z-index: 9;
+    pointer-events: none;
+    mix-blend-mode: screen;
+    transition: opacity 0.1s;
+}
+
+.red-channel { filter: grayscale(100%) brightness(80%) sepia(100%) hue-rotate(-50deg) saturate(500%); }
+.cyan-channel { filter: grayscale(100%) brightness(150%) sepia(100%) hue-rotate(-30deg) saturate(600%) contrast(1.2); }
+
+.shadow-floor {
+    width: var(--shadow-width);
+    height: 20px;
+    background: radial-gradient(ellipse at center, rgba(0, 0, 0, 0.85) 0%, rgba(0, 0, 0, 0) 65%);
+    margin-top: -15px;
+    border-radius: 50%;
+    z-index: 5;
+    position: relative;
+    animation: shadowBreath 6s ease-in-out infinite;
+}
+
+.chatbox-wrapper {
+    position: absolute;
+    bottom: -30px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 80%;
+    max-width: 650px;
+    pointer-events: auto;
+    display: flex;
+    justify-content: center;
+    z-index: 70;
+}
+
+.chatbox-svg { width: 100%; height: auto; }
+
+.chat-text {
+    position: absolute;
+    top: 100px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 85%;
+    text-align: left;
+    color: #2C2A2B;
+    font-family: 'Hind Vadodara', sans-serif;
+    font-weight: 400;
+    font-size: 19px;
+    line-height: 1.4;
+    z-index: 75;
+}
+
+/* Animations */
+@keyframes twinkle { 0%, 100% { opacity: 1; transform: scale(1); } 50% { opacity: 0.6; transform: scale(0.85); } }
+@keyframes floatBreath { 0% { transform: translateY(0) scale(1); } 50% { transform: translateY(-20px) scale(1.05); } 100% { transform: translateY(0) scale(1); } }
+@keyframes shadowBreath { 0% { transform: scale(1); opacity: 0.8; } 50% { transform: scale(0.65); opacity: 0.3; } 100% { transform: scale(1); opacity: 0.8; } }
+@keyframes ripple { 0% { width: var(--patient-size); padding-bottom: var(--patient-size); opacity: 0.8; border-width: 3px; } 100% { width: calc(var(--patient-size) * 3); padding-bottom: calc(var(--patient-size) * 3); opacity: 0; border-width: 0px; } }
+
+/* Helper classes */
+.asset-source { position: fixed; top: -9999px; left: -9999px; opacity: 0; pointer-events: none; }
+.shrink-effect { transform: scale(0.01) !important; transition: transform 0.15s cubic-bezier(0.6, -0.28, 0.735, 0.045); }
+
+/* --- BUTTON FIX --- */
+#btn-next-s1,
+#btn-next-s2,
+#btn-next-s3 {
+    position: absolute;
+    bottom: 30px;
+    right: 30px;
+    width: 120px;
+    height: auto;
+    cursor: pointer;
+    z-index: 300;
+    pointer-events: auto;
+    transition: transform 0.3s ease;
+}
+
+#btn-next-s1:hover,
+#btn-next-s2:hover,
+#btn-next-s3:hover {
+    transform: scale(1.1);
+}
+
+#white-flash-overlay {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: white;
+    z-index: 150;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.05s;
+}
+.flash-active { opacity: 1 !important; }
+
+/* CSS cho Chatbox S2, S3, S4 giống nhau */
+.s2-chat, .s3-chat, .s4-chat { bottom: -30px; }
+
+@media (max-width: 1200px) {
+    .title-row { font-size: 70px; }
+    .title-sheep-img { width: 50px !important; }
+    .star { width: 25px !important; }
+}
