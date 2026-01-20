@@ -1,4 +1,3 @@
-/* --- VARIABLES --- */
 // Sound Variables
 let sndTypewriter, sndBg, sndHeartbeat, sndStage1, sndScan2, sndScan3, sndStage4;
 let typingTimer;
@@ -56,7 +55,7 @@ let swarmPhase = 0;
 let frameBounds = { minX: 0, maxX: 0, minY: 0, maxY: 0 };
 let draggedSheep = null;
 
-// --- STAGE 2 CONFIG (FULL SCREEN) ---
+//  STAGE 2 CONFIG 
 let s2GridParams = {
     cellSize: 60,
     cols: 0,
@@ -72,8 +71,6 @@ let isScanning = false;
 let isScanComplete = false;
 let centerForbiddenRadius = 200;
 let hasInteractedS2 = false;
-
-// Stage 3 Grid Points Cache (Lưới tĩnh)
 let s3GridPoints = [];
 
 /* --- PRELOAD SOUNDS --- */
@@ -88,14 +85,14 @@ function preload() {
     sndStage4 = loadSound('stage4.wav');
 }
 
-/* --- SETUP --- */
+/*  SETUP  */
 function setup() {
     createCanvas(windowWidth, windowHeight);
     noStroke();
-    frameRate(30);
+    frameRate(10);
     calculateFrameBounds();
 
-    // --- LOAD FONT "Hind Vadodara" ---
+    //  LOAD FONT "Hind Vadodara" 
     let link = createElement('link');
     link.attribute('href', 'https://fonts.googleapis.com/css2?family=Hind+Vadodara:wght@400;500;700&display=swap');
     link.attribute('rel', 'stylesheet');
@@ -107,7 +104,7 @@ function setup() {
         weakSheepDomImg = wsElement.elt;
     }
 
-    // --- UI SELECTORS ---
+
     inputElement = select('#facility-input');
     buttonElement = select('#submit-btn');
     executeBtn = select('#execute-btn');
@@ -118,7 +115,7 @@ function setup() {
     aboutOverlay = select('#about-overlay');
     backBtn = select('#back-btn');
 
-    // FIX Z-INDEX: Đảm bảo nút Audio luôn nằm trên cùng để click được
+
     if (audioBtn) audioBtn.style('z-index', '99999');
 
     // Stage 1
@@ -158,19 +155,18 @@ function setup() {
     backBtnS4 = select('#back-btn-s4');
     chatTextS4 = select('#chat-text-s4');
 
-    // Ending Display
+  
     endingDiv = select('#ending-display');
     restartBtn = select('#restart-btn');
 
-    // --- EVENT LISTENERS ---
     if (buttonElement) buttonElement.mousePressed(checkID);
     if (inputElement) {
         inputElement.changed(checkID);
-        
+
         inputElement.input(() => {
-            // SOUND: Typewriter logic (Checks isMuted inside)
+
             if (isMuted) {
-                if(sndTypewriter) sndTypewriter.stop();
+                if (sndTypewriter) sndTypewriter.stop();
                 return;
             }
             if (sndTypewriter) {
@@ -186,11 +182,9 @@ function setup() {
         });
     }
 
-    // --- GẮN SỰ KIỆN AUDIO ---
-    // Gọi hàm toggleAudio khi click
     if (audioBtn) audioBtn.mousePressed(toggleAudio);
 
-    // Gắn cho các nút con ở các stage (nếu có trong HTML)
+
     let s1Audio = select('#audio-btn-s1'); if (s1Audio) { s1Audio.style('z-index', '99999'); s1Audio.mousePressed(toggleAudio); }
     let s2Audio = select('#audio-btn-s2'); if (s2Audio) { s2Audio.style('z-index', '99999'); s2Audio.mousePressed(toggleAudio); }
     let s3Audio = select('#audio-btn-s3'); if (s3Audio) { s3Audio.style('z-index', '99999'); s3Audio.mousePressed(toggleAudio); }
@@ -198,7 +192,6 @@ function setup() {
 
     updateAudioIconUI();
 
-    // Overlay Events
     if (infoBtn) infoBtn.mousePressed(() => showOverlay(aboutOverlay));
     if (backBtn) backBtn.mousePressed(() => hideOverlay(aboutOverlay));
 
@@ -214,19 +207,105 @@ function setup() {
     if (infoBtnS4) infoBtnS4.mousePressed(() => showOverlay(aboutStage4Overlay));
     if (backBtnS4) backBtnS4.mousePressed(() => hideOverlay(aboutStage4Overlay));
 
-    // Gán sự kiện chuyển cảnh
     if (executeBtn) executeBtn.mousePressed(startStage1);
     if (btnNextS1) btnNextS1.mousePressed(startStage2);
     if (btnNextS2) btnNextS2.mousePressed(startStage3);
     if (btnNextS3) btnNextS3.mousePressed(startStage4);
 
-    if (restartBtn) restartBtn.mousePressed(() => location.reload());
+    if (restartBtn) restartBtn.mousePressed(resetToInput);
 }
 
-/* --- DRAW LOOP --- */
-function draw() {
-    // [FIX] Đã xóa đoạn code check isMuted ở đây để tránh xung đột với toggleAudio
+/*  RESET FUNCTION  */
+function resetToInput() {
 
+    if (sndBg) sndBg.stop();
+    if (sndHeartbeat) sndHeartbeat.stop();
+    if (sndStage1) sndStage1.stop();
+    if (sndScan2) sndScan2.stop();
+    if (sndScan3) sndScan3.stop();
+    if (sndStage4) sndStage4.stop();
+    if (sndTypewriter) sndTypewriter.stop();
+
+    for (let t of chatTimers) clearTimeout(t);
+    chatTimers = [];
+    clearTimeout(typingTimer);
+
+    isMuted = false;
+    isStage1Active = false;
+    isStage2Active = false;
+    isStage3Active = false;
+    isStage4Active = false;
+    isTransitioning = false;
+    currentChatContent = "";
+    
+    clickStartTime = 0;
+    s3Phase = 0;
+    
+    sheepSwarm = [];
+    shardSheeps = [];
+    swarmPhase = 0;
+    draggedSheep = null;
+    
+    scanlineY = 0;
+    isScanning = false;
+    isScanComplete = false;
+    hasInteractedS2 = false;
+    
+    stage4InteractionCount = 0;
+    isStage4Falling = false;
+    hasTriggeredEndS4 = false;
+
+    select('#main-display').addClass('hidden');
+    select('#main-display').style('display', 'none');
+    
+    if (stage1Div) stage1Div.addClass('hidden').style('display', 'none');
+    if (stage2Div) stage2Div.addClass('hidden').style('display', 'none');
+    if (stage3Div) stage3Div.addClass('hidden').style('display', 'none');
+    if (stage4Div) stage4Div.addClass('hidden').style('display', 'none');
+    
+    if (endingDiv) {
+        endingDiv.addClass('hidden');
+        endingDiv.removeClass('show-ending');
+        endingDiv.html('');
+    }
+
+    if (shakerElem) {
+        shakerElem.removeClass('hidden');
+        shakerElem.removeClass('shrink-effect');
+        shakerElem.style('transform', 'none');
+    }
+    if (redLayer) redLayer.style('opacity', '0');
+    if (cyanLayer) cyanLayer.style('opacity', '0');
+    
+    waveElements = selectAll('.wave');
+    for (let w of waveElements) {
+        w.style('display', 'block'); 
+        resetWave(w);
+    }
+    let shadow = select('.shadow-floor');
+    if (shadow) shadow.style('display', 'block');
+    
+    if (whiteFlashElem) whiteFlashElem.removeClass('flash-active');
+    
+    if (btnNextS1) btnNextS1.addClass('hidden');
+    if (btnNextS2) btnNextS2.addClass('hidden');
+    if (btnNextS3) btnNextS3.addClass('hidden');
+    select('body').removeClass('stage2-mode');
+
+    let uiContainer = select('#ui-container');
+    if (uiContainer) {
+        uiContainer.removeClass('hidden');
+        uiContainer.style('display', 'flex');
+    }
+
+    if (inputElement) inputElement.value(''); 
+    if (select('#display-id')) select('#display-id').html('');
+
+    updateAudioIconUI();
+}
+
+
+function draw() {
     if (isTransitioning) {
         clear();
         return;
@@ -234,15 +313,12 @@ function draw() {
 
     clear();
 
-    // --- STAGE 1 ---
+    //  STAGE 1 
     if (isStage1Active && !isStage2Active) {
         if (swarmPhase === 0 && shakerElem) handleTremorEffect();
         if (swarmPhase === 2) handleSheepSwarm();
-
-        // SOUND: Stage 1 Click & Drag interaction
         if (mouseIsPressed && (mouseX !== pmouseX || mouseY !== pmouseY)) {
             if (sndStage1 && !sndStage1.isPlaying()) {
-                // Chỉ set volume nếu chưa mute, nếu đang mute thì outputVolume sẽ lo việc tắt tiếng
                 sndStage1.setVolume(1.0);
                 sndStage1.loop();
             }
@@ -253,16 +329,16 @@ function draw() {
         }
     }
 
-    // --- STAGE 2 ---
+    //  STAGE 2 
     if (isStage2Active) {
         drawGrid();
         handleSheepSwarm();
         drawScanline();
     }
 
-    // --- STAGE 3 ---
+    //  STAGE 3 
     if (isStage3Active) {
-        // SOUND: Stage 3 Hover/Move
+
         if (dist(mouseX, mouseY, pmouseX, pmouseY) > 1) {
             if (sndScan3 && !sndScan3.isPlaying()) {
                 sndScan3.setVolume(1.0);
@@ -327,7 +403,7 @@ function draw() {
         circle(lx, ly, lensRadius * 2 - 5);
     }
 
-    // --- STAGE 4 ---
+    //  STAGE 4 
     if (isStage4Active) {
         if (isStage4Falling) {
         }
@@ -343,7 +419,6 @@ function draw() {
     }
 }
 
-/* --- HELPERS --- */
 function calculateFrameBounds() {
     let inset = 45;
     frameBounds.minX = inset; frameBounds.maxX = windowWidth - inset;
@@ -357,46 +432,39 @@ function windowResized() {
 }
 function showOverlay(ov) { if (ov) { ov.removeClass('hidden'); ov.style('display', 'flex'); } }
 function hideOverlay(ov) { if (ov) { ov.addClass('hidden'); ov.style('display', 'none'); } }
-
-// --- HÀM TOGGLE AUDIO (BẢN FINAL FIX - VOLUME CONTROL STRATEGY) ---
 function toggleAudio() {
     isMuted = !isMuted;
     updateAudioIconUI();
     
-    // Đánh thức trình duyệt
     userStartAudio();
 
     if (isMuted) {
         console.log("Audio: MUTED");
-        // [QUAN TRỌNG] Chỉ vặn volume tổng về 0, KHÔNG pause nhạc.
-        // Điều này giúp nhạc vẫn chạy ngầm, khi bật lại sẽ mượt mà.
+
         outputVolume(0, 0.1); 
 
     } else {
         console.log("Audio: UNMUTED");
-        // Vặn volume tổng lên 1.0
+
         outputVolume(1.0, 0.1);
 
-        // [LOGIC CỨU HỘ] Nếu nhạc nền chưa chạy (do game start lúc đang mute), giờ bật lên.
         let mainDisplay = select('#main-display');
         let isGameRunning = mainDisplay && !mainDisplay.hasClass('hidden') && mainDisplay.style('display') !== 'none';
 
         if (isGameRunning) {
-            // Background Music
+
             if (sndBg && !sndBg.isPlaying()) {
                 sndBg.setVolume(0.3);
                 sndBg.loop();
             }
 
-            // Tim đập Stage 1 (nếu chưa nổ)
             if (isStage1Active && swarmPhase === 0 && !isStage2Active) {
                 if (sndHeartbeat && !sndHeartbeat.isPlaying()) {
                     sndHeartbeat.setVolume(1.0);
                     sndHeartbeat.loop();
                 }
             }
-            
-            // Scan Sound Stage 2 (nếu đang scan)
+
             if (isStage2Active && isScanning) {
                 if (sndScan2 && !sndScan2.isPlaying()) {
                     sndScan2.setVolume(1.0);
@@ -430,16 +498,14 @@ function checkID() {
     select('#main-display').style('display', 'flex');
     select('#display-id').html(val);
 
-    // Kích hoạt Audio Context
+
     userStartAudio();
     
-    // [FIX] Luôn cho nhạc chạy, chỉ kiểm soát volume output
     if (sndBg) {
         sndBg.setVolume(0.3);
         sndBg.loop();
     }
 
-    // Set trạng thái volume dựa trên biến isMuted
     if (isMuted) {
         outputVolume(0, 0);
     } else {
@@ -454,8 +520,6 @@ function triggerExplosionSequence() {
     for (let w of waveElements) w.style('display', 'none');
     let shadow = select('.shadow-floor');
     if (shadow) shadow.style('display', 'none');
-
-    // DỪNG Heartbeat ngay lập tức
     if (sndHeartbeat) sndHeartbeat.stop();
 
     setTimeout(() => { if (shakerElem) shakerElem.addClass('hidden'); startSheepSwarm(); }, 150);
@@ -498,7 +562,7 @@ function mouseReleased() {
         draggedSheep.release();
         draggedSheep = null;
     }
-    // Logic Stage 4: Trigger ending sau khi thả chuột (đủ 3 lần)
+
     if (isStage4Active && !hasTriggeredEndS4) {
         for (let s of shardSheeps) {
             if (s.wasHeld) {
@@ -513,7 +577,6 @@ function mouseReleased() {
     }
 }
 
-/* --- TÍNH TOÁN LƯỚI STAGE 2 --- */
 function calculateStage2Grid() {
     let isMobile = windowWidth < 600;
     let gap = 4;
@@ -544,7 +607,7 @@ function calculateStage2Grid() {
     };
 }
 
-/* --- TRANSITION LOGIC --- */
+
 function startStage1() {
     isTransitioning = true;
     select('#main-display').addClass('hidden');
@@ -570,8 +633,6 @@ function startStage1() {
         updateAudioIconUI();
         runChatSequence();
 
-        // SOUND: Start Heartbeat
-        // Chỉ cần set volume và loop, nếu mute thì outputVolume sẽ chặn tiếng
         if (sndHeartbeat && !sndHeartbeat.isPlaying()) {
             sndHeartbeat.setVolume(1.0);
             sndHeartbeat.loop();
@@ -585,7 +646,6 @@ function startStage2() {
     isTransitioning = true;
     sheepSwarm = [];
 
-    // SOUND: Stop Stage 1 Heartbeat and Interaction sound
     if (sndHeartbeat) sndHeartbeat.stop();
     if (sndStage1) sndStage1.stop();
 
@@ -614,7 +674,6 @@ function startStage3() {
     isTransitioning = true;
     sheepSwarm = [];
 
-    // SOUND: Stop Stage 2 Scan (just in case)
     if (sndScan2) sndScan2.stop();
 
     if (stage2Div) {
@@ -642,7 +701,6 @@ function startStage4() {
     isTransitioning = true;
     sheepSwarm = [];
 
-    // SOUND: Stop Stage 3 Sound
     if (sndScan3) sndScan3.stop();
 
     if (stage3Div) {
@@ -665,7 +723,7 @@ function startStage4() {
     }, 1500);
 }
 
-/* --- STAGE 2 SETUP & LOGIC --- */
+/*  STAGE 2 SETUP & LOGIC  */
 function setupStage2Logic() {
     isStage2Active = true;
     hasInteractedS2 = false;
@@ -708,7 +766,6 @@ function setupStage2Logic() {
 
     // SOUND: Start Scan Stage 2
     if (sndScan2) {
-        // Chỉ cần set volume và play, outputVolume sẽ lo mute nếu cần
         sndScan2.setVolume(1.0);
         sndScan2.play(); 
     }
@@ -787,7 +844,7 @@ function drawScanline() {
     if (scanlineY > frameBounds.maxY) {
         isScanning = false;
         isScanComplete = true;
-        // SOUND: Stop Scan Stage 2 when complete
+
         if (sndScan2) sndScan2.stop();
         return;
     }
@@ -835,7 +892,7 @@ function handleSheepSwarm() {
     }
 }
 
-/* --- STAGE 3 SETUP & LOGIC --- */
+/*  STAGE 3 SETUP & LOGIC  */
 function setupStage3Logic() {
     isStage3Active = true;
     isStage2Active = false;
@@ -926,9 +983,9 @@ function runStage4PostInteractionSequence() {
     hasTriggeredEndS4 = true;
     isStage4Falling = true;
 
-    // SOUND: Play Stage 4 Break/Shatter sound
+
     if (sndStage4) {
-        // Chỉ cần play, outputVolume lo mute
+
         sndStage4.setVolume(1.0);
         sndStage4.play();
     }
@@ -956,7 +1013,6 @@ function runEndingSequence() {
         endingDiv.removeClass('hidden');
         endingDiv.addClass('show-ending');
 
-        // CSS Style Injection
         let style = createElement('style');
         style.html(`
     .ending-container-centered {
@@ -1003,7 +1059,7 @@ function runEndingSequence() {
 
         let newRestartBtn = select('#restart-btn-final');
         if (newRestartBtn) {
-            newRestartBtn.mousePressed(() => location.reload());
+            newRestartBtn.mousePressed(resetToInput);
         }
     }
 }
@@ -1142,7 +1198,7 @@ function drawGridStage3Static(strokeCol, strokeW) {
     }
 }
 
-// --- CLASS STAGE 4: SHARD SHEEP ---
+// CLASS STAGE 4: SHARD SHEEP 
 class ShardSheep {
     constructor(x, y, w) {
         this.basePos = createVector(x, y);
@@ -1266,7 +1322,7 @@ class ShardSheep {
     }
 }
 
-// --- MERGED SHEEP CLASS ---
+//  MERGED SHEEP CLASS
 class Sheep {
     constructor(x, y) {
         this.pos = createVector(x, y);
