@@ -40,8 +40,6 @@ let isStage4Active = false;
 let isTransitioning = false;
 let currentChatContent = "";
 let chatTimers = [];
-
-// Biến theo dõi thời gian click để lây bệnh (Stage 3)
 let clickStartTime = 0;
 
 // S3 PROGRESSION
@@ -73,7 +71,7 @@ let centerForbiddenRadius = 200;
 let hasInteractedS2 = false;
 let s3GridPoints = [];
 
-/* --- PRELOAD SOUNDS --- */
+/*PRELOAD SOUNDS */
 function preload() {
     soundFormats('wav');
     sndTypewriter = loadSound('typewriter.wav');
